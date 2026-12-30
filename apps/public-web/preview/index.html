@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEM Robotics Academy — Khơi nguồn tư duy kỹ sư tương lai</title>
+  <style>
+    :root {
+      --primary: #0F62FE;
+      --primary-dark: #0043CE;
+      --accent: #00B8D9;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --success-bg: #DCFCE7;
+      --success-fg: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--primary); text-decoration: none; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    .nav-links { display: flex; gap: 24px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+      text-decoration: none; transition: background .15s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: #EFF6FF; }
+    .btn-subtle { background: #F1F5F9; color: var(--text); border: 1px solid var(--border); padding: 8px 13px; font-size: 13px; }
+    .btn-subtle:hover { background: #E2E8F0; }
+    .hero {
+      padding: 68px 0 56px;
+      background: radial-gradient(circle at 80% 20%, #DBEAFE 0%, #F8FAFC 55%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #DBEAFE; color: #1E40AF; padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin-bottom: 16px;
+    }
+    h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .hero p { font-size: 17px; color: var(--muted); margin-bottom: 24px; }
+    .hero-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 26px; box-shadow: 0 14px 40px rgba(15,23,42,0.06);
+    }
+    .hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+    .stat-box { background: var(--bg); padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat-box strong { display: block; font-size: 20px; color: var(--primary); }
+    .stat-box span { font-size: 12px; color: var(--muted); }
+    section { padding: 56px 0; }
+    .section-head { margin-bottom: 28px; }
+    .section-head h2 { font-size: 28px; margin-bottom: 6px; }
+    .section-head p { color: var(--muted); font-size: 15px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .badge {
+      display: inline-flex; width: fit-content; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: #EFF6FF; color: #1E40AF;
+    }
+    .form-wrap {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 32px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 36px; align-items: start;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 9px;
+      font: inherit; font-size: 14px; margin-bottom: 14px; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #93C5FD; border-color: var(--primary); }
+    .check-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; font-size: 13px; color: var(--muted); font-weight: 400; }
+    .check-row input { width: auto; margin-top: 3px; margin-bottom: 0; }
+    .toast { padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-top: 12px; display: none; }
+    .toast.ok { background: var(--success-bg); color: var(--success-fg); display: block; }
+    .toast.err { background: #FEE2E2; color: #991B1B; display: block; }
+    footer { background: #0F172A; color: #94A3B8; padding: 30px 0; font-size: 13px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 16px; }
+    .footer-links a { color: #CBD5E1; text-decoration: none; }
+    .footer-links a:hover { color: #fff; }
+    @media (max-width: 860px) {
+      .hero-grid, .grid-3, .form-wrap { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/public" class="brand">
+        <div class="brand-icon">SR</div>
+        <span>STEM Robotics Academy</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#courses">Khóa học</a>
+        <a href="#projects">Dự án học viên</a>
+        <a href="#team">Đội ngũ giảng viên</a>
+        <a href="#register">Đăng ký học thử</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="/admin" class="btn btn-subtle">Cổng nội bộ</a>
+        <a href="#register" class="btn">Đăng ký tư vấn</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill">Giáo dục STEM Robotics thực hành</span>
+          <h1>Khơi nguồn tư duy lập trình &amp; kỹ sư Robot cho trẻ 6–14 tuổi</h1>
+          <p>Học qua dự án thực tế với bộ kit chuẩn quốc tế (LEGO WeDo, SPIKE Prime, VEX IQ, Arduino). Theo dõi tiến độ minh bạch và đồng hành cùng đội ngũ huấn luyện viên giàu kinh nghiệm.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="#register" class="btn">Đăng ký học thử miễn phí</a>
+            <a href="#courses" class="btn btn-outline">Xem lộ trình học</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div style="font-weight:700;margin-bottom:8px;">Hệ thống cơ sở</div>
+          <div id="hero-branches" style="font-size:13.5px;color:var(--muted);"></div>
+          <div class="hero-stats">
+            <div class="stat-box"><strong>3 cấp độ</strong><span>Từ 6 đến 14 tuổi</span></div>
+            <div class="stat-box"><strong>100%</strong><span>Thực hành dự án thật</span></div>
+            <div class="stat-box"><strong>Sĩ số nhỏ</strong><span>Theo sát từng học viên</span></div>
+            <div class="stat-box"><strong>Minh bạch</strong><span>Nhật ký học tập định kỳ</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="courses">
+      <div class="container">
+        <div class="section-head">
+          <h2>Lộ trình khóa học</h2>
+          <p>Thiết kế theo từng độ tuổi, kết hợp cơ khí, điện tử và lập trình tư duy.</p>
+        </div>
+        <div class="grid-3" id="courses-grid"></div>
+      </div>
+    </section>
+
+    <section id="projects" style="background:#FFFFFF;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="container">
+        <div class="section-head">
+          <h2>Dự án học viên nổi bật</h2>
+          <p>Những sản phẩm thực tế do học viên tự lắp ráp và lập trình tại trung tâm.</p>
+        </div>
+        <div class="grid-3" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="container">
+        <div class="section-head">
+          <h2>Đội ngũ giảng viên</h2>
+          <p>Huấn luyện viên chuyên môn vững, giàu kinh nghiệm giảng dạy và dẫn đội thi đấu.</p>
+        </div>
+        <div class="grid-3" id="team-grid"></div>
+      </div>
+    </section>
+
+    <section id="register" style="padding-bottom:76px;">
+      <div class="container">
+        <div class="form-wrap">
+          <div>
+            <span class="pill">Tư vấn &amp; Học thử</span>
+            <h2 style="font-size:28px;margin-bottom:12px;">Đăng ký trải nghiệm lớp STEM Robotics</h2>
+            <p style="color:var(--muted);margin-bottom:16px;">Để lại thông tin liên hệ, đội ngũ tư vấn cơ sở gần nhất sẽ gọi xác nhận lịch học thử phù hợp với độ tuổi của bé.</p>
+            <div style="font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px;">
+              <div>• Đánh giá năng lực và độ tuổi phù hợp</div>
+              <div>• Trải nghiệm lắp ráp &amp; điều khiển robot thật</div>
+              <div>• Tư vấn lộ trình học dài hạn</div>
+            </div>
+          </div>
+          <form id="lead-form">
+            <label for="l-name">Họ và tên phụ huynh *</label>
+            <input id="l-name" required placeholder="Nhập họ và tên" />
+            <label for="l-phone">Số điện thoại *</label>
+            <input id="l-phone" required placeholder="Nhập số điện thoại liên hệ" />
+            <label for="l-email">Email</label>
+            <input id="l-email" type="email" placeholder="Nhập email (không bắt buộc)" />
+            <label for="l-branch">Cơ sở mong muốn</label>
+            <select id="l-branch"></select>
+            <label for="l-type">Chương trình quan tâm</label>
+            <select id="l-type">
+              <option>Học thử LEGO WeDo Junior</option>
+              <option>Học thử LEGO SPIKE Prime</option>
+              <option>Học thử VEX IQ Thi đấu</option>
+              <option>Đăng ký Workshop cuối tuần</option>
+            </select>
+            <label for="l-msg">Ghi chú thêm</label>
+            <textarea id="l-msg" rows="2" placeholder="Độ tuổi của bé hoặc khung giờ phù hợp"></textarea>
+            <label class="check-row">
+              <input type="checkbox" id="l-consent" required />
+              <span>Tôi đồng ý để STEM Robotics Academy lưu trữ và sử dụng thông tin trên nhằm mục đích tư vấn khóa học theo chính sách bảo mật.</span>
+            </label>
+            <button type="submit" class="btn" style="width:100%;">Gửi đăng ký</button>
+            <div id="lead-toast" class="toast"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© 2026 STEM Robotics Academy.</span>
+      <div class="footer-links">
+        <a href="/admin">Cổng quản trị web</a>
+        <a href="/mobile">Ứng dụng di động</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    async function loadPublic() {
+      const res = await fetch('/v1/public/overview');
+      const data = await res.json();
+
+      document.getElementById('hero-branches').innerHTML = data.branches
+        .map(b => `<div style="margin-top:8px;"><strong>${b.name}</strong><br/><span>${b.address}</span></div>`)
+        .join('');
+
+      document.getElementById('l-branch').innerHTML = data.branches
+        .map(b => `<option value="${b.id}">${b.name}</option>`)
+        .join('');
+
+      document.getElementById('courses-grid').innerHTML = data.courses.map(c => `
+        <div class="card">
+          <span class="badge">${c.age_range} · ${c.lessons} buổi</span>
+          <h3 style="font-size:19px;">${c.name}</h3>
+          <p style="font-size:14px;color:var(--muted);flex:1;">${c.summary}</p>
+          <a href="#register" class="btn btn-outline" style="padding:8px 14px;font-size:13px;">Đăng ký học thử</a>
+        </div>
+      `).join('');
+
+      document.getElementById('projects-grid').innerHTML = data.projects.map(p => `
+        <div class="card">
+          <span class="badge">${p.tag}</span>
+          <h3 style="font-size:18px;">${p.title}</h3>
+          <p style="font-size:14px;color:var(--muted);">${p.summary}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('team-grid').innerHTML = data.team.map(t => `
+        <div class="card">
+          <div style="width:44px;height:44px;border-radius:12px;background:#DBEAFE;color:#1E40AF;display:grid;place-items:center;font-weight:800;">
+            ${t.display_name.split(' ').slice(-1)[0][0]}
+          </div>
+          <h3 style="font-size:18px;">${t.display_name}</h3>
+          <div style="font-size:13px;font-weight:600;color:var(--primary);">${t.title}</div>
+          <p style="font-size:13.5px;color:var(--muted);">${t.bio}</p>
+          <span class="badge">${t.specialty}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('lead-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const toast = document.getElementById('lead-toast');
+      toast.className = 'toast';
+      try {
+        const res = await fetch('/v1/public/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Client-Platform': 'web' },
+          body: JSON.stringify({
+            name: document.getElementById('l-name').value,
+            phone: document.getElementById('l-phone').value,
+            email: document.getElementById('l-email').value,
+            branch_id: document.getElementById('l-branch').value,
+            inquiry_type: document.getElementById('l-type').value,
+            message: document.getElementById('l-msg').value,
+            consent_granted: document.getElementById('l-consent').checked
+          })
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.message || 'Gửi thông tin thất bại.');
+        toast.className = 'toast ok';
+        toast.textContent = `Cảm ơn ${body.name}. Chúng tôi đã tiếp nhận đăng ký và sẽ liên hệ sớm nhất.`;
+        e.target.reset();
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = err.message;
+      }
+    });
+
+    loadPublic();
+  </script>
+</body>
+</html>

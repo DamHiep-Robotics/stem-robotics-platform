@@ -1,0 +1,21 @@
+{
+  "name": "@stem/admin-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal Admin Web (Next.js App Router) — 100% Feature Parity with apps/mobile. Install after switching to Node 22 LTS.",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}

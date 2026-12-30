@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEM Robotics Academy — Ứng dụng di động</title>
+  <style>
+    :root {
+      --primary: #0F62FE;
+      --bg: #F8FAFC; --surface: #FFFFFF; --border: #E2E8F0;
+      --text: #0F172A; --muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background: #0F172A; color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 20px; gap: 28px; flex-wrap: wrap;
+    }
+    .phone {
+      width: 390px; max-width: 100%; height: 780px; background: var(--bg);
+      border-radius: 38px; border: 10px solid #1E293B; box-shadow: 0 28px 60px rgba(0,0,0,.45);
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+    }
+    .status-bar {
+      background: #fff; padding: 10px 20px 4px; display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: var(--text);
+    }
+    .m-header {
+      background: #fff; padding: 10px 16px 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .m-header h1 { font-size: 17px; font-weight: 800; }
+    .m-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .m-tabs {
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px 10px;
+    }
+    .m-tab {
+      background: none; border: none; font: inherit; font-size: 10.5px; color: #64748B;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      padding: 4px 2px; position: relative;
+    }
+    .m-tab .ico { font-size: 18px; line-height: 1; }
+    .m-tab.active { color: var(--primary); font-weight: 700; }
+    .m-badge-dot {
+      position: absolute; top: 0; right: 14px; background: #DC2626; color: #fff;
+      font-size: 9px; font-weight: 800; border-radius: 999px; padding: 1px 5px;
+    }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+    .kpi strong { display: block; font-size: 20px; color: var(--primary); }
+    .kpi span { font-size: 11.5px; color: var(--muted); }
+    .pill { display: inline-flex; width: fit-content; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .p-ok { background: #DCFCE7; color: #166534; }
+    .p-warn { background: #FEF9C3; color: #854D0E; }
+    .p-err { background: #FEE2E2; color: #991B1B; }
+    .p-info { background: #DBEAFE; color: #1E40AF; }
+    .p-neutral { background: #E2E8F0; color: #334155; }
+    .btn {
+      width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-sm { width: auto; padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-ok { background: #16A34A; } .btn-err { background: #DC2626; }
+    .btn-ghost { background: #F8FAFC; color: var(--text); border: 1px solid #CBD5E1; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .menu-tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+      text-decoration: none; color: inherit;
+    }
+    .menu-tile:hover { border-color: var(--primary); background: #EFF6FF; }
+    .account-bar {
+      display: flex; flex-direction: column; gap: 10px; width: 260px; color: #E2E8F0; font-size: 13px;
+    }
+    .account-bar select {
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid #475569;
+      background: #1E293B; color: #fff; font: inherit; font-size: 13px;
+    }
+    .account-bar a { color: #93C5FD; text-decoration: none; font-size: 12.5px; }
+    .toast {
+      position: absolute; bottom: 72px; left: 14px; right: 14px; padding: 10px 12px;
+      border-radius: 10px; font-size: 12.5px; font-weight: 600; color: #fff;
+      display: none; z-index: 30; box-shadow: 0 8px 20px rgba(0,0,0,.25);
+    }
+    .toast.ok { display: block; background: #166534; }
+    .toast.err { display: block; background: #991B1B; }
+    @media (max-width: 500px) {
+      body { padding: 0; background: var(--bg); }
+      .account-bar { display: none; }
+      .phone { border-radius: 0; border: none; height: 100vh; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar"><span>09:41</span><span>5G · 94%</span></div>
+    <div class="m-header">
+      <div>
+        <h1 id="m-title">Trang chủ</h1>
+        <div class="muted" id="m-subtitle"></div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="reloadAll()">Làm mới</button>
+    </div>
+    <div class="m-body" id="m-body"></div>
+    <div class="toast" id="m-toast"></div>
+    <nav class="m-tabs" id="m-tabs"></nav>
+  </div>
+
+  <div class="account-bar">
+    <label for="m-user-select" style="font-weight:700;">Tài khoản</label>
+    <select id="m-user-select"></select>
+    <button id="m-mfa-btn" class="btn btn-ghost" style="color:#fff;background:#1E293B;border-color:#475569;" onclick="toggleMfa()"></button>
+    <div style="display:flex;gap:14px;margin-top:4px;">
+      <a href="/admin">Phiên bản web</a>
+      <a href="/public">Trang giới thiệu</a>
+    </div>
+  </div>
+
+  <script>
+    let currentUserId = localStorage.getItem('stem_demo_user') || 'usr-gv1';
+    let tab = 'home';
+    let subPage = null;
+    let state = null;
+
+    const ROLE_LABEL = {
+      'Super Admin': 'Quản trị viên',
+      'Center Manager': 'Quản lý cơ sở',
+      'Academic Manager': 'Quản lý học vụ',
+      'HR / Operations': 'Nhân sự & Vận hành',
+      'Teacher / Coach': 'Giáo viên',
+      'Teaching Assistant': 'Trợ giảng',
+    };
+    const AV_STATUS_LABEL = {
+      draft: ['Bản nháp', 'p-neutral'], submitted: ['Chờ duyệt', 'p-warn'], approved: ['Đã duyệt', 'p-ok'],
+      rejected: ['Từ chối', 'p-err'], withdrawn: ['Đã rút', 'p-neutral'], superseded: ['Đã thay thế', 'p-neutral'],
+    };
+    const SWAP_STATUS_LABEL = {
+      pending_replacement_consent: ['Chờ GV thay xác nhận', 'p-info'],
+      replacement_declined: ['GV thay từ chối', 'p-err'],
+      pending_manager_approval: ['Chờ quản lý duyệt', 'p-warn'],
+      approved: ['Đã duyệt', 'p-ok'], rejected: ['Từ chối', 'p-err'],
+    };
+    const GEO_RESULT_LABEL = {
+      within_geofence: ['Hợp lệ vị trí', 'p-ok'], outside_geofence: ['Ngoài phạm vi', 'p-warn'],
+      low_accuracy: ['Sai số GPS cao', 'p-warn'], missing_gps: ['Chưa có vị trí', 'p-warn'],
+    };
+    const REVIEW_STATUS_LABEL = {
+      not_required: ['Hợp lệ', 'p-ok'], pending_review: ['Chờ duyệt', 'p-warn'], approved: ['Đã duyệt', 'p-ok'], rejected: ['Từ chối', 'p-err'],
+    };
+    const COMP_STATUS_LABEL = {
+      pending: ['Chưa nộp', 'p-warn'], completed_on_time: ['Đúng hạn', 'p-ok'],
+      completed_tier_1: ['Trễ mốc 1', 'p-err'], completed_tier_2: ['Trễ mốc 2', 'p-err'], waived: ['Đã miễn trừ', 'p-info'],
+    };
+    const PAYROLL_STATUS_LABEL = {
+      draft: ['Bản nháp', 'p-neutral'], calculated: ['Đã tính', 'p-info'],
+      pending_employee_confirmation: ['Chờ nhân sự xác nhận', 'p-warn'],
+      locked: ['Đã khóa', 'p-err'], exported: ['Đã xuất', 'p-info'],
+    };
+    const PAY_COMP_LABEL = {
+      BASE_MONTHLY: 'Lương cố định', TEACHING_HOURS: 'Giờ dạy', OVER_QUOTA_HOURLY: 'Quá tiết / vượt định mức',
+      PROJECT_ALLOWANCE: 'Dự án', EVENT_ALLOWANCE: 'Sự kiện / cuối tuần',
+      REPORT_COMPLIANCE_DED: 'Khấu trừ trễ 12h/24h', TAX_INS_MANUAL: 'Điều chỉnh kế toán',
+    };
+    const LEAD_STATUS_LABEL = { new: ['Mới', 'p-info'], contacted: ['Đã liên hệ', 'p-warn'], trial_booked: ['Hẹn học thử', 'p-ok'], enrolled: ['Đã ghi danh', 'p-ok'] };
+    const ASSET_STATUS_LABEL = { available: ['Sẵn sàng', 'p-ok'], assigned: ['Đang sử dụng', 'p-info'], in_maintenance: ['Đang bảo trì', 'p-err'] };
+    const PLATFORM_LABEL = { web: 'Web', ios: 'iOS', android: 'Android', system: 'Hệ thống' };
+    const ACTION_LABEL = {
+      'seed.initialized': 'Khởi tạo hệ thống', 'auth.mfa_toggled': 'Cập nhật xác thực 2 lớp',
+      'role.permission_updated': 'Cập nhật phân quyền', 'location.created': 'Thêm địa điểm',
+      'availability.batch_approve': 'Duyệt lịch rảnh', 'availability.batch_reject': 'Từ chối lịch rảnh',
+      'schedule.swap_approved': 'Duyệt đổi ca dạy', 'leave.approved': 'Duyệt nghỉ phép',
+      'attendance.exception_approved': 'Duyệt chấm công', 'compliance.waived': 'Miễn trừ khấu trừ',
+      'payroll.calculated': 'Tính bảng lương', 'payroll.locked': 'Khóa bảng lương', 'payroll.payslips_released': 'Phát hành phiếu lương',
+    };
+
+    const pillOf = (map, key) => { const [l, c] = map[key] || [key, 'p-neutral']; return `<span class="pill ${c}">${l}</span>`; };
+    const fmtVnd = (n) => (Number(n) || 0).toLocaleString('vi-VN') + ' ₫';
+    const fmtTime = (iso) => iso ? iso.slice(0,16).replace('T', ' ') : '—';
+    const fmtRole = (name) => ROLE_LABEL[name] || name;
+    const empName = (id) => state?.employees.find(e => e.id === id)?.full_name || '—';
+    const branchName = (id) => state?.branches.find(b => b.id === id)?.name || '—';
+    const locName = (id) => (state?.locations.find(l => l.id === id)?.name || '—').replace(' (Liên kết dùng chung)', '');
+    const clsObj = (id) => state?.classes.find(c => c.id === id);
+    const hasPerm = (k) => (state?.me?.grants || []).some(g => g.permission_key === k);
+
+    function cleanErrMsg(raw) {
+      return String(raw || 'Đã có lỗi xảy ra.')
+        .replace(/^\[[^\]]+\]\s*/, '')
+        .replace(/permission\.manage/g, 'quản trị phân quyền')
+        .replace(/payroll\.lock/g, 'khóa bảng lương')
+        .replace(/SoD:\s*/i, '')
+        .replace(/MFA \(P0\)/g, 'xác thực 2 lớp');
+    }
+
+    function toast(msg, type = 'ok') {
+      const el = document.getElementById('m-toast');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      clearTimeout(window.__mt);
+      window.__mt = setTimeout(() => el.className = 'toast', 3500);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch('/v1' + path, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', 'X-Client-Platform': 'ios', 'X-App-Version': '0.1.0', 'X-Demo-User-Id': currentUserId, ...(opts.headers || {}) },
+      });
+      if (!res.ok) {
+        let msg = 'Không thể thực hiện thao tác.';
+        try { const b = await res.json(); msg = cleanErrMsg(b.message); } catch {}
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    async function loadUsers() {
+      const data = await fetch('/v1/auth/demo-users').then(r => r.json());
+      const sel = document.getElementById('m-user-select');
+      sel.innerHTML = data.users.map(u => `<option value="${u.user_id}" ${u.user_id === currentUserId ? 'selected' : ''}>${u.full_name} (${u.role_names.map(fmtRole).join(', ')})</option>`).join('');
+      sel.onchange = async () => {
+        currentUserId = sel.value;
+        localStorage.setItem('stem_demo_user', currentUserId);
+        subPage = null;
+        await reloadAll();
+      };
+    }
+
+    async function toggleMfa() {
+      const r = await api('/auth/demo-toggle-mfa', { method: 'POST' });
+      await reloadAll();
+      toast(r.mfa_verified ? 'Đã bật xác thực 2 lớp.' : 'Đã tắt xác thực 2 lớp.');
+    }
+
+    async function reloadAll() {
+      state = await api('/session-bootstrap');
+      document.getElementById('m-mfa-btn').textContent = state.me.mfa_verified ? 'Xác thực 2 lớp: Đang bật' : 'Xác thực 2 lớp: Đang tắt';
+      document.getElementById('m-subtitle').textContent = `${state.me.full_name} · ${state.me.title_vi.replace(' / Super Admin', '')}`;
+      renderTabs();
+      renderScreen();
+    }
+
+    function goTab(t) { tab = t; subPage = null; renderTabs(); renderScreen(); }
+    function openSub(s) { subPage = s; renderScreen(); }
+
+    function renderTabs() {
+      const inboxCount =
+        state.notifications.filter(n => !n.read_at).length +
+        state.availabilities.filter(a => a.status === 'submitted').length +
+        state.swap_requests.filter(s => s.status.startsWith('pending')).length;
+
+      const tabs = [
+        { id: 'home', ico: '🏠', label: 'Trang chủ' },
+        { id: 'schedule', ico: '📅', label: 'Lịch' },
+        { id: 'attendance', ico: '📍', label: 'Chấm công' },
+        { id: 'inbox', ico: '📥', label: 'Hộp thư', badge: inboxCount },
+        { id: 'more', ico: '☰', label: 'Menu' },
+      ];
+      document.getElementById('m-tabs').innerHTML = tabs.map(t => `
+        <button class="m-tab ${tab === t.id ? 'active' : ''}" onclick="goTab('${t.id}')">
+          <span class="ico">${t.ico}</span><span>${t.label}</span>
+          ${t.badge ? `<span class="m-badge-dot">${t.badge}</span>` : ''}
+        </button>`).join('');
+    }
+
+    function renderScreen() {
+      const titleEl = document.getElementById('m-title');
+      const body = document.getElementById('m-body');
+      if (subPage) {
+        const subMap = {
+          branches: ['Cơ sở & địa điểm', screenBranches],
+          employees: ['Nhân sự', screenEmployees],
+          roles: ['Phân quyền', screenRoles],
+          reports: ['Lớp học & báo cáo', screenReports],
+          timesheets: ['Bảng công', screenTimesheets],
+          payroll: ['Lương & phiếu lương', screenPayroll],
+          leads: ['Khách hàng tiềm năng', screenLeads],
+          assets: ['Thiết bị Robotics', screenAssets],
+          audit: ['Nhật ký hệ thống', screenAudit],
+        };
+        const [t, fn] = subMap[subPage];
+        titleEl.textContent = t;
+        body.innerHTML = `<button class="btn btn-sm btn-ghost" onclick="subPage=null;renderScreen();">← Quay lại</button>` + fn();
+        return;
+      }
+      const tabMap = {
+        home: ['Trang chủ', screenHome],
+        schedule: ['Lịch dạy', screenSchedule],
+        attendance: ['Chấm công', screenAttendance],
+        inbox: ['Hộp thư', screenInbox],
+        more: ['Danh mục', screenMore],
+      };
+      const [t, fn] = tabMap[tab];
+      titleEl.textContent = t;
+      body.innerHTML = fn();
+    }
+
+    function screenHome() {
+      const nextSes = state.sessions[0];
+      const pendingAv = state.availabilities.filter(a => a.status === 'submitted').length;
+      const pendingAtt = state.attendance_records.filter(a => a.review_status === 'pending_review').length;
+      return `
+        <div class="kpi-grid">
+          <div class="kpi"><strong>${state.sessions.length}</strong><span>Buổi dạy</span></div>
+          <div class="kpi"><strong>${pendingAtt}</strong><span>Chấm công chờ duyệt</span></div>
+          <div class="kpi"><strong>${pendingAv}</strong><span>Lịch rảnh chờ duyệt</span></div>
+          <div class="kpi"><strong>${state.me.swap_count_this_month}/${state.policies.swap_quota_max_per_month}</strong><span>Lượt đổi ca tháng</span></div>
+        </div>
+        ${nextSes ? `
+          <div class="card">
+            <span class="pill p-info">${clsObj(nextSes.class_id)?.name || 'Buổi tiếp theo'}</span>
+            <strong>${nextSes.planned_lesson_title}</strong>
+            <div class="muted">${fmtTime(nextSes.starts_at)} · ${locName(nextSes.location_id)}</div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="goTab('attendance')">Chấm công</button>
+              <button class="btn btn-sm btn-ghost" onclick="openSub('reports')">Báo cáo lớp</button>
+            </div>
+          </div>` : ''}
+        <div class="card">
+          <strong>Truy cập nhanh</strong>
+          <div class="row">
+            <button class="btn btn-sm btn-ghost" onclick="openSub('payroll')">Phiếu lương</button>
+            <button class="btn btn-sm btn-ghost" onclick="openSub('timesheets')">Bảng công</button>
+            ${hasPerm('permission.manage') ? `<button class="btn btn-sm btn-ghost" onclick="openSub('roles')">Phân quyền</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function screenSchedule() {
+      return `
+        <div class="card">
+          <strong>Lịch dạy</strong>
+          ${state.sessions.map(s => `
+            <div style="border-top:1px solid var(--border);padding-top:8px;">
+              <div><strong>${clsObj(s.class_id)?.name || ''}</strong></div>
+              <div class="muted">${s.planned_lesson_title}</div>
+              <div class="muted">${fmtTime(s.starts_at)} · ${empName(s.teacher_employee_id)}</div>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <strong>Lịch rảnh</strong>
+          ${hasPerm('availability.review') ? `
+            <button class="btn btn-ok btn-sm" onclick="batchApproveAv()">Duyệt toàn bộ chờ xử lý</button>` : `
+            <button class="btn btn-sm" onclick="quickSubmitAv()">Đăng ký lịch rảnh</button>`}
+          ${state.availabilities.map(a => `
+            <div style="border-top:1px solid var(--border);padding-top:7px;display:flex;justify-content:space-between;gap:6px;align-items:center;">
+              <div><strong style="font-size:12.5px;">${empName(a.employee_id)}</strong><div class="muted">${a.note}</div></div>
+              ${pillOf(AV_STATUS_LABEL, a.status)}
+            </div>`).join('')}
+        </div>
+      `;
+    }
+
+    async function batchApproveAv() {
+      try {
+        const r = await api('/availability/review-batch', { method: 'POST', body: JSON.stringify({ review_scope: 'all_pending_in_scope', decision: 'approve' }) });
+        await reloadAll(); toast(`Đã duyệt ${r.count} mục lịch rảnh.`);
+      } catch (e) { toast(e.message, 'err'); }
+    }
+    async function quickSubmitAv() {
+      try {
+        await api('/availability', { method: 'POST', body: JSON.stringify({ branch_id: state.me.branch_ids[0], starts_at: '2026-12-31T17:30:00+07:00', ends_at: '2026-12-31T20:00:00+07:00', note: 'Tối thứ 5' }) });
+        await reloadAll(); toast('Đã gửi lịch rảnh chờ duyệt.');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    function screenAttendance() {
+      const ses = state.sessions[0];
+      return `
+        <div class="card">
+          <strong>Chấm công vào ca</strong>
+          <div class="muted">${ses ? `${clsObj(ses.class_id)?.name} · ${locName(ses.location_id)}` : 'Không có ca dạy'}</div>
+          <button class="btn btn-sm" onclick="realCheckIn()">Check-in bằng vị trí hiện tại</button>
+        </div>
+        <div class="card">
+          <strong>Lịch sử chấm công</strong>
+          ${state.attendance_records.map(a => `
+            <div style="border-top:1px solid var(--border);padding-top:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${empName(a.employee_id)}</strong>
+                ${pillOf(GEO_RESULT_LABEL, a.geofence_result)}
+              </div>
+              <div class="muted">${PLATFORM_LABEL[a.client_platform] || a.client_platform} · ${a.evaluated_reason_vi || ''}</div>
+              ${a.missing_checkout_flag ? '<span class="pill p-err">Thiếu check-out</span>' : ''}
+              ${a.review_status === 'pending_review' && hasPerm('attendance.review') ? (
+                a.employee_id === state.me.employee_id
+                  ? '<span class="pill p-neutral" style="margin-top:6px;">Không tự duyệt</span>'
+                  : `<div class="row" style="margin-top:6px;">
+                      <button class="btn btn-sm btn-ok" onclick="reviewAtt('${a.id}',true)">Duyệt</button>
+                      <button class="btn btn-sm btn-err" onclick="reviewAtt('${a.id}',false)">Từ chối</button>
+                    </div>`
+              ) : ''}
+            </div>`).join('')}
+        </div>
+      `;
+    }
+    function realCheckIn() {
+      const ses = state.sessions[0];
+      if (!ses) return;
+      if (!navigator.geolocation) { toast('Thiết bị không hỗ trợ định vị.', 'err'); return; }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const r = await api('/attendance/check-in', { method: 'POST', body: JSON.stringify({
+            session_id: ses.id, latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy_m: pos.coords.accuracy
+          })});
+          await reloadAll();
+          toast(r.review_status === 'pending_review' ? 'Đã ghi nhận — chờ quản lý duyệt.' : 'Check-in thành công.');
+        },
+        async () => {
+          await api('/attendance/check-in', { method: 'POST', body: JSON.stringify({ session_id: ses.id, note: 'Không lấy được vị trí' }) });
+          await reloadAll(); toast('Chưa lấy được vị trí — chuyển chờ duyệt.');
+        },
+      );
+    }
+    async function reviewAtt(id, approve) {
+      try { await api(`/attendance/${id}/exception-review`, { method: 'POST', body: JSON.stringify({ approve, note: approve ? 'Đã duyệt' : 'Từ chối' }) }); await reloadAll(); toast(approve ? 'Đã duyệt chấm công.' : 'Đã từ chối.'); }
+      catch (e) { toast(e.message, 'err'); }
+    }
+
+    function screenInbox() {
+      return `
+        <div class="card">
+          <strong>Yêu cầu đổi ca</strong>
+          ${state.swap_requests.map(sw => `
+            <div style="border-top:1px solid var(--border);padding-top:8px;">
+              <div><strong>${empName(sw.requester_employee_id)}</strong> → ${empName(sw.proposed_employee_id)}</div>
+              <div class="muted" style="margin:3px 0;">${sw.reason}</div>
+              ${pillOf(SWAP_STATUS_LABEL, sw.status)}
+              <div class="row" style="margin-top:6px;">
+                ${sw.status === 'pending_replacement_consent' && sw.proposed_employee_id === state.me.employee_id ? `
+                  <button class="btn btn-sm btn-ok" onclick="respondSwap('${sw.id}',true)">Đồng ý</button>
+                  <button class="btn btn-sm btn-err" onclick="respondSwap('${sw.id}',false)">Từ chối</button>` : ''}
+                ${sw.status === 'pending_manager_approval' && hasPerm('schedule.swap_review') ? `
+                  <button class="btn btn-sm btn-ok" onclick="reviewSwap('${sw.id}',true)">Duyệt</button>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <strong>Thông báo</strong>
+          ${state.notifications.map(n => `
+            <div style="border-top:1px solid var(--border);padding-top:8px;">
+              <strong>${n.title}</strong>
+              <div class="muted">${n.body}</div>
+            </div>`).join('') || '<div class="muted">Không có thông báo mới.</div>'}
+        </div>
+      `;
+    }
+    async function respondSwap(id, accept) {
+      await api(`/change-requests/${id}/replacement-respond`, { method: 'POST', body: JSON.stringify({ accept }) });
+      await reloadAll(); toast(accept ? 'Đã đồng ý nhận ca.' : 'Đã từ chối.');
+    }
+    async function reviewSwap(id, approve) {
+      await api(`/change-requests/${id}/review`, { method: 'POST', body: JSON.stringify({ approve }) });
+      await reloadAll(); toast('Đã duyệt đổi ca.');
+    }
+
+    function screenMore() {
+      const tiles = [
+        { id: 'branches', ico: '🏢', name: 'Cơ sở & địa điểm', sub: `${state.branches.length} cơ sở`, show: true },
+        { id: 'employees', ico: '👥', name: 'Nhân sự', sub: `${state.employees.length} nhân viên`, show: true },
+        { id: 'roles', ico: '🛡', name: 'Phân quyền', sub: `${state.roles.length} vai trò`, show: hasPerm('permission.manage') },
+        { id: 'reports', ico: '🎓', name: 'Lớp học & báo cáo', sub: `${state.sessions.length} buổi dạy`, show: true },
+        { id: 'timesheets', ico: '🧾', name: 'Bảng công', sub: `${state.timesheet_entries.length} bản ghi`, show: true },
+        { id: 'payroll', ico: '💰', name: 'Lương & phiếu lương', sub: state.payroll_runs.length ? 'Quản trị kỳ lương' : 'Phiếu lương cá nhân', show: true },
+        { id: 'leads', ico: '📩', name: 'Khách hàng tiềm năng', sub: `${state.leads.length} đăng ký`, show: hasPerm('lead.manage') },
+        { id: 'assets', ico: '🧰', name: 'Thiết bị Robotics', sub: `${state.assets.length} thiết bị`, show: true },
+        { id: 'audit', ico: '📜', name: 'Nhật ký hệ thống', sub: `${state.audit_logs.length} dòng`, show: hasPerm('audit.read') },
+      ];
+      return `
+        <div class="menu-grid">
+          ${tiles.filter(t => t.show).map(t => `
+            <button class="menu-tile" onclick="openSub('${t.id}')">
+              <span style="font-size:20px;">${t.ico}</span>
+              <strong style="font-size:13px;">${t.name}</strong>
+              <span class="muted" style="font-size:11px;">${t.sub}</span>
+            </button>`).join('')}
+          <a class="menu-tile" href="/public" target="_blank">
+            <span style="font-size:20px;">🌐</span>
+            <strong style="font-size:13px;">Trang giới thiệu</strong>
+            <span class="muted" style="font-size:11px;">Xem công khai</span>
+          </a>
+        </div>
+      `;
+    }
+
+    function screenBranches() {
+      return state.locations.map(l => `
+        <div class="card">
+          <strong>${l.name.replace(' (Liên kết dùng chung)', '')}</strong>
+          <div class="muted">${l.address} · bán kính ${l.geofence_radius_m}m</div>
+          <div class="row">${l.branch_ids.map(id => `<span class="pill p-ok">${branchName(id)}</span>`).join('')}</div>
+        </div>`).join('');
+    }
+    function screenEmployees() {
+      return state.employees.map(e => `
+        <div class="card">
+          <strong>${e.full_name} (${e.employee_code})</strong>
+          <div class="muted">${e.title_vi.replace(' / Super Admin', '')}</div>
+          ${e.private_profile_masked
+            ? `<div class="muted">CCCD: ${e.private_profile_masked.national_id_masked} · ${e.private_profile_masked.bank_name}: ${e.private_profile_masked.bank_account_masked}</div>
+               <button class="btn btn-sm btn-ghost" onclick="mRevealPii('${e.id}')">Xem thông tin bảo mật</button>`
+            : '<span class="pill p-neutral">Ẩn mặc định (hạn chế quyền)</span>'}
+        </div>`).join('');
+    }
+    async function mRevealPii(empId) {
+      try {
+        const res = await api(`/employees/${empId}/private-profile/reveal`, { method: 'POST' });
+        alert(`CCCD: ${res.private_profile.national_id_number}\n${res.private_profile.bank_name}: ${res.private_profile.bank_account_number}\n(Đã ghi nhật ký truy cập)`);
+        await reloadAll();
+      } catch (e) { toast(e.message, 'err'); }
+    }
+    function screenRoles() {
+      return state.roles.map(r => `
+        <div class="card">
+          <strong>${fmtRole(r.name)}</strong>
+          <div class="muted">${r.permissions.length} quyền đang bật</div>
+        </div>`).join('');
+    }
+    function screenReports() {
+      return state.sessions.map(s => `
+        <div class="card">
+          <strong>${clsObj(s.class_id)?.name}</strong>
+          <div class="muted">${s.planned_lesson_title}</div>
+          ${pillOf(COMP_STATUS_LABEL, s.compliance.status)}
+          ${s.teaching_report ? `<div class="muted">Đã nộp bởi ${empName(s.teaching_report.submitted_by_employee_id)}</div>` : `<button class="btn btn-sm" onclick="submitQuickReport('${s.id}')">Gửi báo cáo</button>`}
+        </div>`).join('');
+    }
+    async function submitQuickReport(sid) {
+      await api(`/sessions/${sid}/teaching-report`, { method: 'PUT', body: JSON.stringify({ completion_status: 'completed', notes: 'Hoàn thành đúng tiến độ', issues: '' }) });
+      await reloadAll(); toast('Đã gửi báo cáo giảng dạy.');
+    }
+    function screenTimesheets() {
+      const actual = state.timesheet_entries.filter(t => !t.is_future_session);
+      return actual.map(t => `
+        <div class="card">
+          <strong>${empName(t.employee_id)}</strong>
+          <div class="muted">${branchName(t.branch_id)} · ${t.work_date} · ${t.duration_minutes} phút · ${t.day_type === 'weekend' ? 'Cuối tuần' : 'Ngày thường'}</div>
+          <div class="muted">Hoàn tất: ${t.completed_by_employee_id ? empName(t.completed_by_employee_id) : 'Chưa hoàn tất'}</div>
+        </div>`).join('') || '<div class="card muted">Chưa có ca đã diễn ra trong kỳ.</div>';
+    }
+    function screenPayroll() {
+      const run = state.payroll_runs[0];
+      if (!run) {
+        return state.my_payslips.map(p => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${p.period_label}</strong><span class="pill ${p.released_at ? 'p-ok' : 'p-warn'}">${p.released_at ? 'Đã phát hành' : 'Chờ bạn xác nhận'}</span></div>
+            ${p.lines.map(l => `<div style="display:flex;justify-content:space-between;font-size:12px;"><span>${l.description}</span><strong style="font-variant-numeric:tabular-nums;">${fmtVnd(l.amount_vnd)}</strong></div>`).join('')}
+            ${p.awaiting_my_confirmation ? `<button class="btn btn-ok btn-sm" onclick="mConfirmPayroll('${p.payroll_run_id}')">Xác nhận số liệu đúng</button>` : ''}
+            <div style="text-align:right;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;">Thực lĩnh: ${fmtVnd(p.lines.reduce((a,b)=>a+b.amount_vnd,0))}</div>
+          </div>`).join('') || '<div class="card muted">Chưa có phiếu lương nào sẵn sàng hiển thị.</div>';
+      }
+      const hasLines = run.lines.length > 0;
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${run.period_label}</strong>${pillOf(PAYROLL_STATUS_LABEL, run.status)}</div>
+          <div class="row">
+            <button class="btn btn-sm" onclick="mPayroll('calculate')" ${run.locked_at ? 'disabled' : ''}>Tính lương</button>
+            <button class="btn btn-sm btn-ghost" onclick="mPayroll('request-confirmation')" ${!hasLines || run.locked_at ? 'disabled' : ''}>Gửi xác nhận</button>
+            <button class="btn btn-sm btn-err" onclick="mPayroll('lock')" ${!hasLines || run.locked_at ? 'disabled' : ''}>Khóa</button>
+            <button class="btn btn-sm btn-ok" onclick="mPayroll('release-payslips')" ${!hasLines || !run.locked_at || run.released_at ? 'disabled' : ''}>Phát hành</button>
+          </div>
+          ${run.lines.map(l => `<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--border);padding-top:5px;"><span>${empName(l.employee_id)}: ${PAY_COMP_LABEL[l.component_code] || l.component_code}</span><strong style="font-variant-numeric:tabular-nums;">${fmtVnd(l.amount_vnd)}</strong></div>`).join('')}
+        </div>`;
+    }
+    async function mConfirmPayroll(id) {
+      try { await api(`/payroll-runs/${id}/confirm-employee`, { method: 'POST' }); await reloadAll(); toast('Đã xác nhận bảng lương.'); }
+      catch (e) { toast(e.message, 'err'); }
+    }
+    async function mPayroll(action) {
+      const run = state.payroll_runs[0];
+      try { await api(`/payroll-runs/${run.id}/${action}`, { method: 'POST' }); await reloadAll(); toast('Đã cập nhật bảng lương.'); }
+      catch (e) { toast(e.message, 'err'); }
+    }
+    function screenLeads() {
+      return state.leads.map(l => `<div class="card"><strong>${l.name}</strong><div class="muted">${l.phone} · ${l.inquiry_type}</div>${pillOf(LEAD_STATUS_LABEL, l.status)}</div>`).join('');
+    }
+    function screenAssets() {
+      return state.assets.map(a => `<div class="card"><strong>${a.name}</strong><div class="muted">${a.asset_code} · ${branchName(a.branch_id)}</div>${pillOf(ASSET_STATUS_LABEL, a.status)}</div>`).join('');
+    }
+    function screenAudit() {
+      return state.audit_logs.slice(0, 12).map(a => `<div class="card"><strong>${ACTION_LABEL[a.action] || a.action}</strong><div class="muted">${a.actor_name} · ${PLATFORM_LABEL[a.client_platform] || a.client_platform} · ${a.reason}</div></div>`).join('');
+    }
+
+    (async () => { await loadUsers(); await reloadAll(); })();
+  </script>
+</body>
+</html>

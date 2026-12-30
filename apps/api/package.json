@@ -1,0 +1,21 @@
+{
+  "name": "@stem/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit",
+    "dev": "node --experimental-strip-types --watch src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "@stem/business-rules": "0.1.0",
+    "@stem/types": "0.1.0",
+    "@stem/validation": "0.1.0",
+    "hono": "^4.6.14",
+    "zod": "^3.24.1"
+  }
+}

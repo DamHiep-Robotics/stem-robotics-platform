@@ -1,0 +1,23 @@
+{
+  "name": "stem-robotics-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "STEM Robotics Management Platform monorepo (v2.0-baseline)",
+  "workspaces": [
+    "packages/*",
+    "apps/api"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p packages/types/tsconfig.json --noEmit && tsc -p packages/design-tokens/tsconfig.json --noEmit && tsc -p packages/validation/tsconfig.json --noEmit && tsc -p packages/business-rules/tsconfig.json --noEmit && tsc -p packages/api-client/tsconfig.json --noEmit && tsc -p apps/api/tsconfig.json --noEmit",
+    "test": "npm run build && node --experimental-strip-types --test packages/business-rules/src/__tests__/*.test.ts apps/api/src/__tests__/*.test.ts",
+    "build": "tsc -b packages/types packages/design-tokens packages/validation packages/business-rules packages/api-client apps/api",
+    "clean": "node -e \"const fs=require('fs'); for (const p of ['packages/types/dist','packages/design-tokens/dist','packages/validation/dist','packages/business-rules/dist','packages/api-client/dist','apps/api/dist']) fs.rmSync(p,{recursive:true,force:true});\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
